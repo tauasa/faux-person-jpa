@@ -18,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tauasa.faux.PersonGenerator;
+import org.tauasa.faux.model.Address;
 import org.tauasa.faux.model.Person;
 import org.tauasa.faux.model.Region;
 
@@ -63,21 +64,45 @@ class PeopleStoreTest {
     @Test
     void companiesOutsideTheUsReadBackWithTheirCountry() {
         List<Person> generated = PersonGenerator.builder().seed(12).region(Region.JPN).build().next(100);
-        assertTrue(generated.stream().anyMatch(p -> !p.employer().country().equals("US")),
+        assertTrue(generated.stream().anyMatch(p -> !p.employer().address().country().equals("US")),
                 "the seed should give some employers outside the US");
         store.saveAll(generated);
         assertEquals(generated, store.findAll());
     }
 
     @Test
-    void aCompanySavedBeforeTheCountryColumnReadsBackAsUs() throws SQLException {
+    void addressesOutsideTheUsReadBackWithTheirEmptyFields() {
+        // South Korea has a city and postal code but no streets in faux-person's data.
+        List<Person> generated = PersonGenerator.builder().seed(14).region(Region.ROK).build().next(100);
+        assertTrue(generated.stream().anyMatch(p -> !p.address().country().equals("US")
+                        && p.address().street().isEmpty() && p.address().state().isEmpty()),
+                "the seed should give some foreign addresses with no street");
+        store.saveAll(generated);
+        assertEquals(generated, store.findAll());
+    }
+
+    @Test
+    void theLongestPostalCodeFits() {
+        // A UAE code from faux-person's data, longer than a US ZIP+4.
+        Person p = people(15, 1).get(0);
+        Address a = new Address("Sheikh Zayed Road 12", "Bur Dubai", "", "29305 94726", "AE");
+        Person dubai = new Person(p.name(), p.gender(), p.region(), p.dateOfBirth(), p.email(), p.phone(),
+                a, p.employer());
+        store.saveAll(List.of(dubai));
+        assertEquals(List.of(dubai), store.findAll());
+    }
+
+    @Test
+    void aCompanySavedBeforeTheNewColumnsReadsBackAsBefore() throws SQLException {
         Person saved = PersonGenerator.builder().seed(13).region(Region.WESTERN).build().next(50).stream()
-                .filter(p -> p.employer().country().equals("US")).findFirst().orElseThrow();
+                .filter(p -> p.employer().address().country().equals("US")).findFirst().orElseThrow();
         store.saveAll(List.of(saved));
-        // A database written on faux-person 0.2.0 has no country, and Hibernate's
-        // update adds the column as null.
+        // A database written on faux-person 0.2.0 has no country, one written
+        // before 0.5.0 no street or postal code, and Hibernate's update adds
+        // each column as null.
         try (Connection c = DriverManager.getConnection(url, "sa", ""); Statement st = c.createStatement()) {
-            assertEquals(1, st.executeUpdate("UPDATE company SET country = NULL"));
+            assertEquals(1, st.executeUpdate(
+                    "UPDATE company SET country = NULL, street = NULL, postal_code = NULL"));
         }
         assertEquals(List.of(saved), store.findAll());
     }

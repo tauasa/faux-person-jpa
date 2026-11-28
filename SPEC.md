@@ -10,7 +10,7 @@ people and saves them to a database through JPA.
 | Package | `org.tauasa.fauxjpa` |
 | Java | 17 (`maven.compiler.release=17`) |
 | Build | Maven |
-| Dependencies | `org.tauasa:faux-person:0.4.0`, Hibernate ORM 7.4 (Jakarta Persistence 3.2), H2 2.5. JUnit 6 at test scope |
+| Dependencies | `org.tauasa:faux-person:0.5.0`, Hibernate ORM 7.4 (Jakarta Persistence 3.2), H2 2.5. JUnit 6 at test scope |
 | Status | Draft, 2026-11-20 |
 
 ## Goals
@@ -40,13 +40,14 @@ means.
 ```
 person                                       company
 ----------------------------------------     ---------------------------
-id                 BIGINT  PK (sequence)     id      BIGINT  PK (sequence)
-first_name         VARCHAR NOT NULL          name    VARCHAR NOT NULL
-last_name          VARCHAR NOT NULL          city    VARCHAR NOT NULL
-native_first_name  VARCHAR                   state   VARCHAR NOT NULL
-native_last_name   VARCHAR                   country VARCHAR
-native_full_name   VARCHAR                   domain  VARCHAR NOT NULL UNIQUE
-gender             VARCHAR NOT NULL (enum)
+id                 BIGINT  PK (sequence)     id          BIGINT  PK (sequence)
+first_name         VARCHAR NOT NULL          name        VARCHAR NOT NULL
+last_name          VARCHAR NOT NULL          street      VARCHAR
+native_first_name  VARCHAR                   city        VARCHAR NOT NULL
+native_last_name   VARCHAR                   state       VARCHAR NOT NULL
+native_full_name   VARCHAR                   postal_code VARCHAR(20)
+gender             VARCHAR NOT NULL (enum)   country     VARCHAR
+                                             domain      VARCHAR NOT NULL UNIQUE
 region             VARCHAR NOT NULL (enum)
 date_of_birth      DATE    NOT NULL
 email              VARCHAR NOT NULL
@@ -54,7 +55,7 @@ phone              VARCHAR NOT NULL
 street             VARCHAR NOT NULL
 city               VARCHAR NOT NULL
 state              VARCHAR NOT NULL
-postal_code        VARCHAR NOT NULL
+postal_code        VARCHAR(20) NOT NULL
 country            VARCHAR NOT NULL
 employer_id        BIGINT  NOT NULL FK -> company.id
 ```
@@ -63,16 +64,22 @@ employer_id        BIGINT  NOT NULL FK -> company.id
 |---|---|---|
 | `PersonEntity` | `Person` | `@Entity`, table `person`. `name` and `address` are embedded; `employer` is `@ManyToOne` to `CompanyEntity` |
 | `NameEmbeddable` | `Name` | `@Embeddable`: `first_name`, `last_name`, and the native name's `native_first_name`, `native_last_name` and `native_full_name`, all null when the name has none |
-| `AddressEmbeddable` | `Address` | `@Embeddable`: `street`, `city`, `state`, `postal_code`, `country` |
-| `CompanyEntity` | `Company` | `@Entity`, table `company`, `domain` unique. `state` is empty outside the US, and a null `country` reads back as `US` |
+| `AddressEmbeddable` | `Address` | `@Embeddable`: `street`, `city`, `state`, `postal_code`, `country`. Outside the US the street, state and postal code can be empty, and a postal code can be up to 11 characters, so the column holds 20 |
+| `CompanyEntity` | `Company` | `@Entity`, table `company`, `domain` unique. Its headquarters `Address` is stored as the company's own columns. `state` is empty outside the US; a null `street` or `postal_code` reads back as empty, and a null `country` as `US` |
 
 Each type has a `from(...)` that copies a faux-person record in and a
 `to...()` that builds the record back, so goal 2 is one `equals` check.
 
-The native-name columns and `company.country` are nullable, so Hibernate's
-`update` can add them to a database written on faux-person 0.2.0. Every
-company in one of those is a US company, which is why a null country reads
-back as `US`.
+The native-name columns and `company.country`, `street` and `postal_code` are
+nullable, so Hibernate's `update` can add them to a database written on an
+older faux-person. Every company in a 0.2.0 database is a US company, which
+is why a null country reads back as `US`, and faux-person has never given a
+headquarters a street or postal code, which is why those read back as empty.
+
+`update` adds columns but never widens one. A database written before 0.5.0
+has `person.postal_code` as `VARCHAR(10)`, and saving a person with a longer
+postal code fails and rolls the run back. Widen it once, in H2:
+`ALTER TABLE person ALTER COLUMN postal_code SET DATA TYPE VARCHAR(20)`.
 
 Marked and real companies are different rows: `costco.example` and
 `costco.com` are different domains.
@@ -121,7 +128,8 @@ what's already stored.
 | Marked and real runs of the same seed store different company rows | `--real-companies` and the default collide |
 | South Korean people read back with their Hangul names | The native name isn't stored |
 | Japanese people's employers read back with their country | The company's country isn't stored |
-| A company row with no country reads back as a US company | A database from faux-person 0.2.0 stops reading back |
+| Foreign addresses with no street or state, and an 11-character postal code, read back as generated | A foreign address is stored wrong, or doesn't fit |
+| A company row with no country, street or postal code reads back as before | A database from an older faux-person stops reading back |
 | `countByRegion` sums to `count` and is sorted | The summary lies |
 | `findByLastName` returns only that surname | The query leaks other people |
 | A failed save leaves nothing behind | A half-saved run survives |

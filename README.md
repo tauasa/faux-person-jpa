@@ -61,8 +61,10 @@ classDiagram
     class CompanyEntity {
         Long id
         String name
+        String street
         String city
         String state
+        String postalCode
         String country
         String domain (unique)
     }
@@ -96,8 +98,16 @@ try (PeopleStore store = PeopleStore.open("jdbc:h2:file:./data/faux-people")) {
 
 The persistence unit is in `src/main/resources/META-INF/persistence.xml`.
 Hibernate creates the tables on first use and adds new columns later, but
-never drops data. It uses Hibernate's built-in connection pool, which suits
-an example and not production. A real application would configure a pool.
+never drops data. It doesn't widen a column either, so a database saved
+before faux-person 0.5.0 needs this once, or a person with a long foreign
+postal code fails to save:
+
+```sql
+ALTER TABLE person ALTER COLUMN postal_code SET DATA TYPE VARCHAR(20);
+```
+
+It uses Hibernate's built-in connection pool, which suits an example and not
+production. A real application would configure a pool.
 
 ### Another database
 
@@ -120,7 +130,7 @@ line. [SPEC.md](SPEC.md) has the full design.
 
 ## Versions
 
-faux-person 0.4.0, Hibernate ORM 7.4 (Jakarta Persistence 3.2), H2 2.5 and
+faux-person 0.5.0, Hibernate ORM 7.4 (Jakarta Persistence 3.2), H2 2.5 and
 JUnit 6, all pinned in `pom.xml`.
 
 ## License
