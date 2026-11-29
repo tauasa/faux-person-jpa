@@ -6,7 +6,7 @@ random people and saves them to a database, using Hibernate and an H2 file
 it creates itself, so it runs with no setup.
 
 ```text
-$ java -jar target/faux-person-jpa-0.2.0-SNAPSHOT.jar -n 500 --seed 42
+$ java -jar faux-person-jpa-0.2.0.jar -n 500 --seed 42
 seed: 42
 saved 500 people to jdbc:h2:file:./data/faux-people
 stored: 500 people, 416 companies
@@ -19,11 +19,21 @@ stored once, and people point at it.
 
 ## Run it
 
-Needs JDK 17 or later and Maven.
+Download `faux-person-jpa-<version>.zip` from the
+[latest release](https://github.com/tauasa/faux-person-jpa/releases/latest),
+unzip it, and run it with Java 17 or later:
+
+```bash
+cd faux-person-jpa-0.2.0
+java -jar faux-person-jpa-0.2.0.jar -n 500 --seed 42
+```
+
+`SHA256SUMS` in the release has the zip's checksum. To build it yourself
+instead, with JDK 17 or later and Maven:
 
 ```bash
 mvn package
-java -jar target/faux-person-jpa-0.2.0-SNAPSHOT.jar -n 500 --seed 42
+java -jar target/faux-person-jpa-<version>.jar -n 500 --seed 42
 ```
 
 `mvn package` puts the jar in `target/` and its dependencies in `target/lib/`,
@@ -135,4 +145,6 @@ JUnit 6, all pinned in `pom.xml`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). [NOTICE](NOTICE) lists the licenses of the
+libraries the release zip bundles and where faux-person's data comes from,
+including the GeoNames data under CC BY 4.0. Both are in the zip too.

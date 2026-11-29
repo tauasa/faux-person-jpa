@@ -6,7 +6,7 @@ people and saves them to a database through JPA.
 
 | | |
 |---|---|
-| Coordinates | `org.tauasa:faux-person-jpa:0.2.0-SNAPSHOT`, not published |
+| Coordinates | `org.tauasa:faux-person-jpa:0.2.0`, released as a zip on GitHub, not on Maven Central |
 | Package | `org.tauasa.fauxjpa` |
 | Java | 17 (`maven.compiler.release=17`) |
 | Build | Maven |
@@ -138,5 +138,9 @@ what's already stored.
 ## 5. Repo and CI
 
 - Public repo `tauasa/faux-person-jpa`, MIT license, with `main` protected.
+- Released as a GitHub release: a zip of the jar, `lib/`, LICENSE and
+  NOTICE, built and started by `release-zip.sh`. [RELEASING.md](RELEASING.md)
+  has the steps. NOTICE lists the bundled libraries' licenses and the data's
+  sources.
 - `.githooks/pre-commit` from Sanvio Factory, with `core.hooksPath` set.
 - `.github/workflows/build.yml` runs `mvn -B verify` on JDK 17, for when it's pushed.
