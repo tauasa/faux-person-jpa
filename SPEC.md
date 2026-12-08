@@ -6,7 +6,7 @@ people and saves them to a database through JPA.
 
 | | |
 |---|---|
-| Coordinates | `org.tauasa:faux-person-jpa:0.3.0`, released as a zip on GitHub, not on Maven Central |
+| Coordinates | `org.tauasa:faux-person-jpa:0.3.1-SNAPSHOT`, released as a zip on GitHub, not on Maven Central |
 | Package | `org.tauasa.fauxjpa` |
 | Java | 17 (`maven.compiler.release=17`) |
 | Build | Maven |
