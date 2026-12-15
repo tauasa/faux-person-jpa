@@ -87,7 +87,7 @@ class PeopleStoreTest {
         Person p = people(15, 1).get(0);
         Address a = new Address("Sheikh Zayed Road 12", "Bur Dubai", "", "29305 94726", "AE");
         Person dubai = new Person(p.name(), p.gender(), p.region(), p.dateOfBirth(), p.email(), p.phone(),
-                a, p.employer());
+                a, p.employer(), p.jobTitle());
         store.saveAll(List.of(dubai));
         assertEquals(List.of(dubai), store.findAll());
     }
@@ -105,6 +105,21 @@ class PeopleStoreTest {
                     "UPDATE company SET country = NULL, street = NULL, postal_code = NULL"));
         }
         assertEquals(List.of(saved), store.findAll());
+    }
+
+    @Test
+    void aPersonSavedBeforeJobTitlesReadsBackWithAnEmptyOne() throws SQLException {
+        Person saved = people(14, 1).get(0);
+        store.saveAll(List.of(saved));
+        // A database written before faux-person 0.9.0 has no job_title, and
+        // Hibernate's update adds the column as null.
+        try (Connection c = DriverManager.getConnection(url, "sa", ""); Statement st = c.createStatement()) {
+            assertEquals(1, st.executeUpdate("UPDATE person SET job_title = NULL"));
+        }
+        Person read = store.findAll().get(0);
+        assertEquals("", read.jobTitle());
+        assertEquals(new Person(saved.name(), saved.gender(), saved.region(), saved.dateOfBirth(), saved.email(),
+                saved.phone(), saved.address(), saved.employer(), ""), read);
     }
 
     @Test
@@ -163,7 +178,7 @@ class PeopleStoreTest {
         List<Person> broken = new ArrayList<>(people(3, PeopleStore.BATCH + 10));
         Person p = broken.get(broken.size() - 1);
         broken.set(broken.size() - 1, new Person(p.name(), p.gender(), p.region(), p.dateOfBirth(),
-                p.email(), "5".repeat(100), p.address(), p.employer()));
+                p.email(), "5".repeat(100), p.address(), p.employer(), p.jobTitle()));
         assertThrows(RuntimeException.class, () -> store.saveAll(broken));
         assertEquals(0, store.count());
         assertEquals(0, store.countCompanies());

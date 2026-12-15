@@ -62,6 +62,11 @@ public class PersonEntity {
     @JoinColumn(name = "employer_id", nullable = false)
     private CompanyEntity employer;
 
+    // Nullable, so Hibernate's update can add it to a database written before
+    // faux-person 0.9.0. A null reads back as an empty title.
+    @Column(name = "job_title", length = 100)
+    private String jobTitle;
+
     /** For JPA. */
     protected PersonEntity() {
     }
@@ -84,6 +89,7 @@ public class PersonEntity {
         e.phone = p.phone();
         e.address = AddressEmbeddable.from(p.address());
         e.employer = employer;
+        e.jobTitle = p.jobTitle();
         return e;
     }
 
@@ -95,7 +101,7 @@ public class PersonEntity {
      */
     public Person toPerson() {
         return new Person(name.toName(), gender, region, dateOfBirth, email, phone,
-                address.toAddress(), employer.toCompany());
+                address.toAddress(), employer.toCompany(), jobTitle == null ? "" : jobTitle);
     }
 
     /**

@@ -10,7 +10,7 @@ people and saves them to a database through JPA.
 | Package | `org.tauasa.fauxjpa` |
 | Java | 17 (`maven.compiler.release=17`) |
 | Build | Maven |
-| Dependencies | `org.tauasa:faux-person:0.5.0`, Hibernate ORM 7.4 (Jakarta Persistence 3.2), H2 2.5. JUnit 6 at test scope |
+| Dependencies | `org.tauasa:faux-person:0.9.0`, Hibernate ORM 7.4 (Jakarta Persistence 3.2), H2 2.5. JUnit 6 at test scope |
 | Status | Draft, 2026-11-20 |
 
 ## Goals
@@ -58,11 +58,12 @@ state              VARCHAR NOT NULL
 postal_code        VARCHAR(20) NOT NULL
 country            VARCHAR NOT NULL
 employer_id        BIGINT  NOT NULL FK -> company.id
+job_title          VARCHAR(100)
 ```
 
 | Type | Maps | How |
 |---|---|---|
-| `PersonEntity` | `Person` | `@Entity`, table `person`. `name` and `address` are embedded; `employer` is `@ManyToOne` to `CompanyEntity` |
+| `PersonEntity` | `Person` | `@Entity`, table `person`. `name` and `address` are embedded; `employer` is `@ManyToOne` to `CompanyEntity`. `job_title` holds faux-person 0.9.0's job title, and a null reads back as empty |
 | `NameEmbeddable` | `Name` | `@Embeddable`: `first_name`, `last_name`, and the native name's `native_first_name`, `native_last_name` and `native_full_name`, all null when the name has none |
 | `AddressEmbeddable` | `Address` | `@Embeddable`: `street`, `city`, `state`, `postal_code`, `country`. Outside the US the street, state and postal code can be empty, and a postal code can be up to 11 characters, so the column holds 20 |
 | `CompanyEntity` | `Company` | `@Entity`, table `company`, `domain` unique. Its headquarters `Address` is stored as the company's own columns. `state` is empty outside the US; a null `street` or `postal_code` reads back as empty, and a null `country` as `US` |
@@ -70,11 +71,13 @@ employer_id        BIGINT  NOT NULL FK -> company.id
 Each type has a `from(...)` that copies a faux-person record in and a
 `to...()` that builds the record back, so goal 2 is one `equals` check.
 
-The native-name columns and `company.country`, `street` and `postal_code` are
+The native-name columns, `person.job_title`, and `company.country`, `street` and `postal_code` are
 nullable, so Hibernate's `update` can add them to a database written on an
 older faux-person. Every company in a 0.2.0 database is a US company, which
 is why a null country reads back as `US`, and faux-person has never given a
 headquarters a street or postal code, which is why those read back as empty.
+A person saved before faux-person 0.9.0 has no job title, so a null
+`job_title` reads back as an empty one, as a `Person` built without a title has.
 
 `update` adds columns but never widens one. A database written before 0.5.0
 has `person.postal_code` as `VARCHAR(10)`, and saving a person with a longer
@@ -129,6 +132,7 @@ what's already stored.
 | South Korean people read back with their Hangul names | The native name isn't stored |
 | Japanese people's employers read back with their country | The company's country isn't stored |
 | Foreign addresses with no street or state, and an 11-character postal code, read back as generated | A foreign address is stored wrong, or doesn't fit |
+| A person row with no job title reads back with an empty one | A database from before faux-person 0.9.0 stops reading back |
 | A company row with no country, street or postal code reads back as before | A database from an older faux-person stops reading back |
 | `countByRegion` sums to `count` and is sorted | The summary lies |
 | `findByLastName` returns only that surname | The query leaks other people |
