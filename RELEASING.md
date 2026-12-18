@@ -1,6 +1,6 @@
 # Releasing
 
-A release is a GitHub release with one zip that runs anywhere Java 17 or
+A release is a GitHub release with one zip that runs anywhere Java 21 or
 later does. Nothing goes to Maven Central.
 
 1. On a branch, set `<version>` in `pom.xml` and SPEC.md's coordinates to the

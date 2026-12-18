@@ -21,7 +21,7 @@ stored once, and people point at it.
 
 Download `faux-person-jpa-<version>.zip` from the
 [latest release](https://github.com/tauasa/faux-person-jpa/releases/latest),
-unzip it, and run it with Java 17 or later:
+unzip it, and run it with Java 21 or later:
 
 ```bash
 cd faux-person-jpa-0.2.0
@@ -29,7 +29,7 @@ java -jar faux-person-jpa-0.2.0.jar -n 500 --seed 42
 ```
 
 `SHA256SUMS` in the release has the zip's checksum. To build it yourself
-instead, with JDK 17 or later and Maven:
+instead, with JDK 21 or later and Maven:
 
 ```bash
 mvn package

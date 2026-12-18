@@ -13,7 +13,7 @@
   <description>Generates random people with faux-person and saves them to a database through JPA.</description>
 
   <properties>
-    <maven.compiler.release>17</maven.compiler.release>
+    <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
     <faux-person.version>0.9.0</faux-person.version>
@@ -77,7 +77,7 @@
             <goals><goal>enforce</goal></goals>
             <configuration>
               <rules>
-                <requireJavaVersion><version>[17,)</version></requireJavaVersion>
+                <requireJavaVersion><version>[21,)</version></requireJavaVersion>
                 <requireMavenVersion><version>[3.6.3,)</version></requireMavenVersion>
               </rules>
             </configuration>
