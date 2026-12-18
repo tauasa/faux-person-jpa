@@ -8,7 +8,7 @@ people and saves them to a database through JPA.
 |---|---|
 | Coordinates | `org.tauasa:faux-person-jpa:0.4.1-SNAPSHOT`, released as a zip on GitHub, not on Maven Central |
 | Package | `org.tauasa.fauxjpa` |
-| Java | 17 (`maven.compiler.release=17`) |
+| Java | 21 (`maven.compiler.release=21`) |
 | Build | Maven |
 | Dependencies | `org.tauasa:faux-person:0.9.0`, Hibernate ORM 7.4 (Jakarta Persistence 3.2), H2 2.5. JUnit 6 at test scope |
 | Status | Draft, 2026-11-20 |
@@ -147,4 +147,4 @@ what's already stored.
   has the steps. NOTICE lists the bundled libraries' licenses and the data's
   sources.
 - `.githooks/pre-commit` from Sanvio Factory, with `core.hooksPath` set.
-- `.github/workflows/build.yml` runs `mvn -B verify` on JDK 17, for when it's pushed.
+- `.github/workflows/build.yml` runs `mvn -B verify` on JDK 21, for when it's pushed.
